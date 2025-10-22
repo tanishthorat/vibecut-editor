@@ -31,12 +31,14 @@ import {
   setIsCropping,
 } from "@/store/slices/editingSlice";
 import { DragProvider } from "@/contexts/DragContext";
+import { useVideoProject } from "@/hooks/useVideoProject";
 
 export const DURATION_IN_FRAMES = 500;
 export const VIDEO_FPS = 30;
 
 export default function WorkSpace() {
   const dispatch = useAppDispatch();
+  const { activeProject, createNewProject } = useVideoProject();
 
   const playerRef = useRef<PlayerRef>(null);
   // Get state from Redux
@@ -55,11 +57,15 @@ export default function WorkSpace() {
   } = useAppSelector((state) => state.editing);
   const currentFrame = useAppSelector((state) => state.editing.currentFrame);
 
-  // useEffect(() => {
-  //   if (projectId !== currentProject?.id && (!script || !storyboard)) {
-  //     fetchProjectData(projectId);
-  //   }
-  // }, [projectId, script, storyboard, fetchProjectData]);
+  // Initialize untitled project if no active project exists
+  useEffect(() => {
+    if (!activeProject) {
+      createNewProject().catch((error) => {
+        // eslint-disable-next-line no-console
+        console.error("Failed to create untitled project:", error);
+      });
+    }
+  }, [activeProject, createNewProject]);
 
   const setIsTextEditing = useCallback(
     (isTextEditing: boolean) => {

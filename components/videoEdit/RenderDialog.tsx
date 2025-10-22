@@ -37,6 +37,7 @@ import {
 } from "@/utils/projectStorage";
 import { setFinalShortfilmVideo } from "@/store/services/shortfilmService";
 import { setFinalTrailerVideo } from "@/store/services/scriptService";
+import { useVideoProject } from "@/hooks/useVideoProject";
 
 interface RenderDialogProps {
   isOpen: boolean;
@@ -67,6 +68,7 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
   const storyboard = useAppSelector((state) => state.project.storyboard);
   const script = useAppSelector((state) => state.project.script);
   const renderCompletionProcessedRef = useRef<string | null>(null);
+  const { activeProject, saveProject } = useVideoProject();
 
   const [outputSettings, setOutputSettings] = useState({
     format: "mp4" as const,
@@ -444,6 +446,19 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
 
     return settings[outputSettings.quality] || settings.medium;
   };
+
+  // When render completes:
+  useEffect(() => {
+    if (renderState.renderedVideoUrl && activeProject) {
+      // Save the render data to the video project
+      saveProject({
+        projectData: {
+          ...activeProject.projectData,
+          // Include any render-specific data
+        },
+      });
+    }
+  }, [renderState.renderedVideoUrl, activeProject, saveProject]);
 
   return (
     <>

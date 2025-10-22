@@ -2,7 +2,7 @@ import { Middleware } from "@reduxjs/toolkit";
 
 import { RootState } from "..";
 
-import { saveTracksToStorage } from "@/utils/storage";
+import { saveVideoProject } from "@/utils/videoProjectStorage";
 
 // Actions that should trigger persistence
 const PERSISTENCE_ACTIONS = [
@@ -12,22 +12,47 @@ const PERSISTENCE_ACTIONS = [
   "editing/deleteSelectedItem",
   "editing/splitItem",
   "editing/setCompositionDuration",
+  "media/addUploadedMedia",
+  "media/removeUploadedMedia",
 ] as const;
 
 export const persistenceMiddleware = ((store) =>
   (next) =>
   (action: { type: string }) => {
     const result = next(action);
-    const state = store.getState() as RootState;
-    const currentProject = state.project.currentProject;
 
     if (PERSISTENCE_ACTIONS.some((actionType) => action.type === actionType)) {
-      const state = store.getState();
+      try {
+        const state = store.getState() as RootState;
 
-      saveTracksToStorage(currentProject?.id, state.editing.tracks, {
-        compositionDurationInFrames: state.editing.compositionDurationInFrames,
-        canvasProperties: state.editing.canvasProperties,
-      });
+        // Try to get active project from videoProject slice first
+        let activeProject = state.videoProject?.activeProject;
+
+        // Fallback to project slice if needed
+        if (!activeProject && state.project?.currentProject) {
+          activeProject = state.project.currentProject;
+        }
+
+        if (activeProject) {
+          // Update the project data with current editing state
+          const updatedProject = {
+            ...activeProject,
+            projectData: {
+              tracks: state.editing.tracks,
+              canvasProperties: state.editing.canvasProperties,
+              compositionDurationInFrames:
+                state.editing.compositionDurationInFrames,
+              uploadedMedia: state.media?.uploadedMedia || [],
+            },
+            updatedAt: Date.now(),
+          };
+
+          // Save to localStorage
+          saveVideoProject(updatedProject);
+        }
+      } catch (error) {
+        console.warn("Failed to persist project data:", error);
+      }
     }
 
     return result;

@@ -1,7 +1,6 @@
 import React from "react";
 
 import Navbar from "./navbar";
-import OnboardingBackground from "./backgrounds/onboarding_bg";
 
 export default function MainLayout({
   children,
@@ -16,9 +15,7 @@ export default function MainLayout({
         </div>
 
         <div className="flex-1 overflow-auto bg-black custom-scrollbar">
-          <OnboardingBackground>
-            <div className="px-4 lg:px-16">{children}</div>
-          </OnboardingBackground>
+          <div className="px-4 lg:px-16">{children}</div>
         </div>
       </div>
     </div>

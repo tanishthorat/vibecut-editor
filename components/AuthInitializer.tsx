@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+
 import { useAppDispatch, useAppSelector } from "@/store";
-import { checkAuth } from "@/store/slices/authSlice";
+import { initializeAuth } from "@/store/slices/simpleAuthSlice";
 
 interface AuthInitializerProps {
   children: React.ReactNode;
@@ -10,18 +11,18 @@ interface AuthInitializerProps {
 
 export default function AuthInitializer({ children }: AuthInitializerProps) {
   const dispatch = useAppDispatch();
-  const { hasAttemptedAuth, isInitialized } = useAppSelector(
-    (state) => state.auth,
-  );
+  // Use optional chaining to safely access auth state
+  const authState = useAppSelector((state) => state.auth);
+  const isInitialized = authState?.isInitialized ?? false;
   const initRef = useRef(false);
 
   useEffect(() => {
     // Only initialize once when component mounts
-    if (!initRef.current && !hasAttemptedAuth && !isInitialized) {
+    if (!initRef.current && !isInitialized) {
       initRef.current = true;
-      dispatch(checkAuth());
+      dispatch(initializeAuth());
     }
-  }, [dispatch, hasAttemptedAuth, isInitialized]);
+  }, [dispatch, isInitialized]);
 
   return <>{children}</>;
 }
