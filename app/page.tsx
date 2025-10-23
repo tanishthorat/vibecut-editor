@@ -13,7 +13,7 @@ export default function Home() {
 
   const handleGetStarted = () => {
     if (isAuthenticated) {
-      router.push("/editor");
+      router.push("/projects");
     } else {
       router.push("/signin");
     }

@@ -1,9 +1,13 @@
+import type { VideoProject } from "@/utils/videoProjectStorage";
+
 import { useCallback, useEffect } from "react";
+
 import { useAppDispatch, useAppSelector } from "@/store";
 import {
   setProjects,
   setActiveProject,
   createNewUntitledProject,
+  createNewProjectWithName,
   updateActiveProject,
   renameProject,
   deleteProject,
@@ -21,12 +25,11 @@ import {
   updateProjectThumbnail as updateThumbnailUtil,
   getVideoProject,
 } from "@/utils/videoProjectStorage";
-import type { VideoProject } from "@/utils/videoProjectStorage";
 
 export const useVideoProject = () => {
   const dispatch = useAppDispatch();
   const { projects, activeProject, isLoading, error } = useAppSelector(
-    (state) => state.videoProject
+    (state) => state.videoProject,
   );
 
   // Load projects on mount
@@ -38,16 +41,20 @@ export const useVideoProject = () => {
     try {
       dispatch(setLoading(true));
       const allProjects = getAllVideoProjects();
+
       dispatch(setProjects(allProjects));
 
       // Load active project if exists
       const active = getActiveVideoProject();
+
       if (active) {
         dispatch(setActiveProject(active));
       }
     } catch (err) {
       dispatch(
-        setError(err instanceof Error ? err.message : "Failed to load projects")
+        setError(
+          err instanceof Error ? err.message : "Failed to load projects",
+        ),
       );
     } finally {
       dispatch(setLoading(false));
@@ -62,18 +69,48 @@ export const useVideoProject = () => {
       // Persist to localStorage
       const projects = getAllVideoProjects();
       const newProject = projects[projects.length - 1];
+
       saveVideoProject(newProject);
       setActiveVideoProject(newProject.id);
 
       return newProject;
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to create project";
+      const message =
+        err instanceof Error ? err.message : "Failed to create project";
+
       dispatch(setError(message));
       throw err;
     } finally {
       dispatch(setLoading(false));
     }
   }, [dispatch]);
+
+  const createProjectWithName = useCallback(
+    async (name?: string) => {
+      try {
+        dispatch(setLoading(true));
+        dispatch(createNewProjectWithName(name));
+
+        // Persist to localStorage
+        const projects = getAllVideoProjects();
+        const newProject = projects[projects.length - 1];
+
+        saveVideoProject(newProject);
+        setActiveVideoProject(newProject.id);
+
+        return newProject;
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Failed to create project";
+
+        dispatch(setError(message));
+        throw err;
+      } finally {
+        dispatch(setLoading(false));
+      }
+    },
+    [dispatch],
+  );
 
   const openProject = useCallback(
     async (projectId: string) => {
@@ -90,14 +127,16 @@ export const useVideoProject = () => {
 
         return project;
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to open project";
+        const message =
+          err instanceof Error ? err.message : "Failed to open project";
+
         dispatch(setError(message));
         throw err;
       } finally {
         dispatch(setLoading(false));
       }
     },
-    [dispatch]
+    [dispatch],
   );
 
   const saveProject = useCallback(
@@ -123,14 +162,16 @@ export const useVideoProject = () => {
 
         return updated;
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to save project";
+        const message =
+          err instanceof Error ? err.message : "Failed to save project";
+
         dispatch(setError(message));
         throw err;
       } finally {
         dispatch(setLoading(false));
       }
     },
-    [activeProject, dispatch]
+    [activeProject, dispatch],
   );
 
   const renameCurrentProject = useCallback(
@@ -155,14 +196,16 @@ export const useVideoProject = () => {
           isUntitled: false,
         };
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to rename project";
+        const message =
+          err instanceof Error ? err.message : "Failed to rename project";
+
         dispatch(setError(message));
         throw err;
       } finally {
         dispatch(setLoading(false));
       }
     },
-    [activeProject, dispatch]
+    [activeProject, dispatch],
   );
 
   const deleteCurrentProject = useCallback(async () => {
@@ -181,7 +224,9 @@ export const useVideoProject = () => {
       dispatch(deleteProject(activeProject.id));
       loadProjects();
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to delete project";
+      const message =
+        err instanceof Error ? err.message : "Failed to delete project";
+
       dispatch(setError(message));
       throw err;
     } finally {
@@ -202,14 +247,16 @@ export const useVideoProject = () => {
         dispatch(deleteProject(projectId));
         loadProjects();
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to delete project";
+        const message =
+          err instanceof Error ? err.message : "Failed to delete project";
+
         dispatch(setError(message));
         throw err;
       } finally {
         dispatch(setLoading(false));
       }
     },
-    [dispatch, loadProjects]
+    [dispatch, loadProjects],
   );
 
   const updateThumbnail = useCallback(
@@ -229,15 +276,17 @@ export const useVideoProject = () => {
           updateProjectThumbnail({
             projectId: activeProject.id,
             thumbnail,
-          })
+          }),
         );
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to update thumbnail";
+        const message =
+          err instanceof Error ? err.message : "Failed to update thumbnail";
+
         dispatch(setError(message));
         throw err;
       }
     },
-    [activeProject, dispatch]
+    [activeProject, dispatch],
   );
 
   return {
@@ -247,6 +296,7 @@ export const useVideoProject = () => {
     error,
     loadProjects,
     createNewProject,
+    createProjectWithName,
     openProject,
     saveProject,
     renameCurrentProject,

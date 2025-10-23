@@ -67,6 +67,25 @@ export default function WorkSpace() {
     }
   }, [activeProject, createNewProject]);
 
+  // Load project data into editing state when active project changes
+  useEffect(() => {
+    if (activeProject?.projectData) {
+      const { projectData } = activeProject;
+
+      // Load tracks if they exist
+      if (projectData.tracks && Array.isArray(projectData.tracks)) {
+        dispatch(setTracks(projectData.tracks));
+      }
+
+      // Load composition duration if it exists
+      if (projectData.compositionDurationInFrames) {
+        dispatch(
+          setCompositionDuration(projectData.compositionDurationInFrames),
+        );
+      }
+    }
+  }, [activeProject, dispatch]);
+
   const setIsTextEditing = useCallback(
     (isTextEditing: boolean) => {
       dispatch(setIsTextEditingAction(isTextEditing));

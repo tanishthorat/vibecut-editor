@@ -1,5 +1,10 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { VideoProject, createUntitledProject } from "@/utils/videoProjectStorage";
+
+import {
+  VideoProject,
+  createUntitledProject,
+  createProjectWithName,
+} from "@/utils/videoProjectStorage";
 
 export interface VideoProjectState {
   projects: VideoProject[];
@@ -32,12 +37,27 @@ const videoProjectSlice = createSlice({
     // Create new untitled project
     createNewUntitledProject: (state) => {
       const project = createUntitledProject();
+
+      state.projects.push(project);
+      state.activeProject = project;
+    },
+
+    // Create new project with custom name
+    createNewProjectWithName: (
+      state,
+      action: PayloadAction<string | undefined>,
+    ) => {
+      const project = createProjectWithName(action.payload);
+
       state.projects.push(project);
       state.activeProject = project;
     },
 
     // Update active project
-    updateActiveProject: (state, action: PayloadAction<Partial<VideoProject>>) => {
+    updateActiveProject: (
+      state,
+      action: PayloadAction<Partial<VideoProject>>,
+    ) => {
       if (state.activeProject) {
         state.activeProject = {
           ...state.activeProject,
@@ -47,8 +67,9 @@ const videoProjectSlice = createSlice({
 
         // Update in projects list
         const index = state.projects.findIndex(
-          (p) => p.id === state.activeProject!.id
+          (p) => p.id === state.activeProject!.id,
         );
+
         if (index >= 0) {
           state.projects[index] = state.activeProject;
         }
@@ -56,7 +77,10 @@ const videoProjectSlice = createSlice({
     },
 
     // Rename project
-    renameProject: (state, action: PayloadAction<{ projectId: string; name: string }>) => {
+    renameProject: (
+      state,
+      action: PayloadAction<{ projectId: string; name: string }>,
+    ) => {
       const { projectId, name } = action.payload;
       const project = state.projects.find((p) => p.id === projectId);
 
@@ -75,6 +99,7 @@ const videoProjectSlice = createSlice({
     // Delete project
     deleteProject: (state, action: PayloadAction<string>) => {
       const projectId = action.payload;
+
       state.projects = state.projects.filter((p) => p.id !== projectId);
 
       if (state.activeProject?.id === projectId) {
@@ -85,7 +110,7 @@ const videoProjectSlice = createSlice({
     // Update project thumbnail
     updateProjectThumbnail: (
       state,
-      action: PayloadAction<{ projectId: string; thumbnail: string }>
+      action: PayloadAction<{ projectId: string; thumbnail: string }>,
     ) => {
       const { projectId, thumbnail } = action.payload;
       const project = state.projects.find((p) => p.id === projectId);
@@ -117,6 +142,7 @@ export const {
   setProjects,
   setActiveProject,
   createNewUntitledProject,
+  createNewProjectWithName,
   updateActiveProject,
   renameProject,
   deleteProject,

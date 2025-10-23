@@ -1,26 +1,14 @@
 "use client";
 
-import {
-  Avatar,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
-  Input,
-  Button,
-  Tooltip,
-} from "@heroui/react";
+import { Input, Button, Tooltip } from "@heroui/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FiSearch, FiX } from "react-icons/fi";
 import { useNextStep } from "nextstepjs";
 
 import { Logo } from "./logo";
-import { NotificationDropdown } from "./notifications/NotificationDropdown";
 
 import BadgeQuestionMark from "@/public/svg/badge-question-mark.svg";
-import { useAuth } from "@/hooks/useAuth";
-import { setWebTourActive } from "@/store/slices/projectSlice";
 import { useAppDispatch } from "@/store";
 
 export default function Navbar({
@@ -34,7 +22,6 @@ export default function Navbar({
   onSearch?: (query: string) => void;
   searchValue?: string;
 }) {
-  const { user, logout } = useAuth();
   const pathname = usePathname();
   const dispatch = useAppDispatch();
   const { startNextStep } = useNextStep();
@@ -44,7 +31,6 @@ export default function Navbar({
   };
 
   const handleStartGuide = () => {
-    dispatch(setWebTourActive(true));
     startNextStep("mainTour");
   };
 
@@ -69,7 +55,7 @@ export default function Navbar({
   return (
     <header className="flex w-full px-6 md:px-16 py-2 items-center flex-shrink-0 bg-[#14141466]">
       <div className="w-full flex items-center justify-between">
-        <div className={`relative h-12 items-center ${!main && "w-full"}`}>
+        <div className={`relative h-12 flex items-center ${!main && "w-full"}`}>
           {main ? (
             <Link href="/dashboard">
               <Logo className="w-[150px] h-full" />
@@ -113,7 +99,7 @@ export default function Navbar({
               </Button>
             </Tooltip>
           )}
-          <NotificationDropdown currentCredits={user?.credits} />
+          {/* <NotificationDropdown currentCredits={user?.credits} />
           <Dropdown placement="bottom-end">
             <DropdownTrigger>
               <Avatar
@@ -140,7 +126,7 @@ export default function Navbar({
                 Log Out
               </DropdownItem>
             </DropdownMenu>
-          </Dropdown>
+          </Dropdown> */}
         </div>
       </div>
     </header>

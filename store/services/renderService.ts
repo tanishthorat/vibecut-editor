@@ -1,7 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import Cookies from "js-cookie";
+import axios from "axios";
 
-import axios from "@/utils/axiosInterceptor";
 import { config } from "@/config";
 import Project from "@/models/project";
 

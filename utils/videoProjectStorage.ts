@@ -47,6 +47,31 @@ export const createUntitledProject = (): VideoProject => {
 };
 
 /**
+ * Create a new video project with a custom name
+ */
+export const createProjectWithName = (name?: string): VideoProject => {
+  const projectId = uuidv4();
+  const now = Date.now();
+  const projectName = name?.trim() || "Untitled Project";
+
+  const project: VideoProject = {
+    id: projectId,
+    name: projectName,
+    description: "",
+    createdAt: now,
+    updatedAt: now,
+    isUntitled: !name?.trim(), // Only untitled if no name provided
+    projectData: {
+      tracks: [],
+      canvasProperties: {},
+      compositionDurationInFrames: 0,
+    },
+  };
+
+  return project;
+};
+
+/**
  * Get all video projects from localStorage
  */
 export const getAllVideoProjects = (): VideoProject[] => {

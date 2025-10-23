@@ -129,7 +129,7 @@ export default function VideoProjectsPage() {
         {/* Welcome Section */}
         <div className="px-6 py-8 text-center">
           <h1 className={h3({ class: "text-white mb-2 font-light" })}>
-            Welcome to After Effects
+            Welcome to ARC Studio
           </h1>
         </div>
 
