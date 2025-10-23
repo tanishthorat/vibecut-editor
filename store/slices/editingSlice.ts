@@ -421,7 +421,7 @@ const editingSlice = createSlice({
 
       // Find existing text track or create new one
       let textTrack = state.tracks.find(
-        (track) => track.name.startsWith("New") && track.name.includes("Layer"),
+        (track) => track.name.startsWith("Text") && track.name.includes("Layer"),
       );
 
       if (!textTrack) {

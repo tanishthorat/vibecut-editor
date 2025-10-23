@@ -17,8 +17,8 @@ export interface VideoProject {
   };
 }
 
-const STORAGE_KEY = "ascension_studio_video_projects";
-const ACTIVE_PROJECT_KEY = "ascension_studio_active_video_project";
+const STORAGE_KEY = "video_projects";
+const ACTIVE_PROJECT_KEY = "active_video_project";
 
 const isBrowser = typeof window !== "undefined";
 

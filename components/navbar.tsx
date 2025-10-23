@@ -53,7 +53,7 @@ export default function Navbar({
   };
 
   return (
-    <header className="flex w-full px-6 md:px-16 py-2 items-center flex-shrink-0 bg-[#14141466]">
+    <header className="flex w-full px-20 md:px-20 py-2 items-center flex-shrink-0 bg-[#14141466]">
       <div className="w-full flex items-center justify-between">
         <div className={`relative h-12 flex items-center ${!main && "w-full"}`}>
           {main ? (

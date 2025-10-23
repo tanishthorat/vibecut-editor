@@ -1,4 +1,5 @@
 "use client";
+
 import React, {
   useRef,
   useCallback,
@@ -58,14 +59,19 @@ export default function WorkSpace() {
   const currentFrame = useAppSelector((state) => state.editing.currentFrame);
 
   // Initialize untitled project if no active project exists
-  useEffect(() => {
-    if (!activeProject) {
-      createNewProject().catch((error) => {
-        // eslint-disable-next-line no-console
-        console.error("Failed to create untitled project:", error);
-      });
-    }
-  }, [activeProject, createNewProject]);
+  // useEffect(() => {
+  //   if (!activeProject) {
+  //     // If there's an active project in storage, don't auto-create — wait for it to be loaded
+  //     const storedActive = getActiveVideoProject();
+
+  //     if (storedActive) return;
+
+  //     createNewProject().catch((error) => {
+  //       // eslint-disable-next-line no-console
+  //       console.error("Failed to create untitled project:", error);
+  //     });
+  //   }
+  // }, [activeProject, createNewProject]);
 
   // Load project data into editing state when active project changes
   useEffect(() => {

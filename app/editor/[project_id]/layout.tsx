@@ -7,14 +7,17 @@ export default function ProjectsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { activeProject } = useVideoProject();
+  const { activeProject, isLoading } = useVideoProject();
 
   return (
     <div className="max-h-screen w-screen bg-black text-white relative overflow-y-hidden">
       <div className="flex-1 flex flex-col w-screen">
-        <div className="z-10 bg-[#141414]">
-          <VideoEditorNavbar projectId={activeProject?.id} />
-        </div>
+        {/* Only show navbar when not loading and has active project */}
+        {!isLoading && activeProject && (
+          <div className="z-10 bg-[#141414]">
+            <VideoEditorNavbar projectId={activeProject?.id} />
+          </div>
+        )}
       </div>
       {children}
     </div>
