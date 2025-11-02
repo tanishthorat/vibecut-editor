@@ -1,4 +1,4 @@
-import Navbar from "@/components/navbar";
+import VideoEditorNavbar from "@/components/VideoEditorNavbar";
 
 export default function ProjectsLayout({
   children,
@@ -9,7 +9,7 @@ export default function ProjectsLayout({
     <div className="max-h-screen w-screen bg-black text-white relative overflow-y-hidden">
       <div className="flex-1 flex flex-col w-screen">
         <div className="z-10 bg-[#141414]">
-          <Navbar main={true} />
+          <VideoEditorNavbar />
         </div>
       </div>
       {children}

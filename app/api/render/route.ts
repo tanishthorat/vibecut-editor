@@ -15,9 +15,9 @@ type AwsRegion = (typeof allowedRegions)[number];
 const AWS_CONFIG = {
   region: (process.env.AWS_REGION as AwsRegion) || "us-east-1",
   functionName: process.env.REMOTION_LAMBDA_FUNCTION,
-  bucketName: process.env.AWS_S3_BUCKET,
-  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  bucketName: process.env.REMOTION_AWS_S3_BUCKET,
+  accessKeyId: process.env.REMOTION_AWS_ACCESS_KEY_ID,
+  secretAccessKey: process.env.REMOTION_AWS_SECRET_ACCESS_KEY,
 };
 
 // Validate AWS configuration
@@ -176,7 +176,7 @@ export async function POST(request: NextRequest) {
       functionName: functionName,
       composition: "Main",
       serveUrl:
-        "https://remotionlambda-useast1-h6hlraq6u4.s3.us-east-1.amazonaws.com/sites/my-video/index.html",
+        "https://remotionlambda-useast1-9lg2vcgofo.s3.us-east-1.amazonaws.com/sites/prod-tanish/index.html",
       codec: outputSettings.format === "webm" ? "vp8" : "h264",
       inputProps: {
         tracks: composition.tracks,
@@ -194,7 +194,7 @@ export async function POST(request: NextRequest) {
       // deleteAfter: "7-days", To make links not expire
       downloadBehavior: {
         type: "download",
-        fileName: `${projectData?.name}-${projectData?.project_type}-${Date.now()}.${outputSettings.format}`,
+        fileName: `${projectData?.name}-${Date.now()}.${outputSettings.format}`,
       },
     });
 

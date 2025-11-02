@@ -25,8 +25,9 @@ const rubik = Rubik({
 });
 
 export const metadata: Metadata = {
-  title: "Ascension Studio",
-  description: "Ascension Studio - Your Creative Partner",
+  title: "VibeCut - Video Editor",
+  description:
+    "VibeCut - Your Creative Partner to Craft Stunning Videos Online",
   icons: {
     icon: [
       { url: "/favicon.ico" },

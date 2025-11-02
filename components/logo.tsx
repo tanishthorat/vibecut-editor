@@ -9,11 +9,11 @@ interface LogoProps extends React.SVGProps<SVGSVGElement> {
 
 export const Logo: React.FC<LogoProps> = ({
   size = 48,
-  width = 90,
-  height = 90,
+  width = 120,
+  height = 120,
   ...props
 }) => (
-  <Image alt="Logo" height={height} src="/ARC STUDIO_temp.png" width={width} />
+  <Image alt="Logo" height={height} src="/VibeCut-logo.png" width={width} />
 );
 
 export const SmallLogo: React.FC<LogoProps> = ({

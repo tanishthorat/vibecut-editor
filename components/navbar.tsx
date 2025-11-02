@@ -1,6 +1,6 @@
 "use client";
 
-import { Input, Button, Tooltip } from "@heroui/react";
+import { Input, Button } from "@heroui/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FiSearch, FiX } from "react-icons/fi";
@@ -8,7 +8,6 @@ import { useNextStep } from "nextstepjs";
 
 import { Logo } from "./logo";
 
-import BadgeQuestionMark from "@/public/svg/badge-question-mark.svg";
 import { useAppDispatch } from "@/store";
 
 export default function Navbar({
@@ -87,18 +86,6 @@ export default function Navbar({
         </div>
 
         <div className="flex items-center gap-3 ml-auto">
-          {shouldShowTourButton() && (
-            <Tooltip content="Take a tour" placement="bottom">
-              <Button
-                isIconOnly
-                className="relative p-1 text-gray-400 hover:text-white transition-colors"
-                variant="light"
-                onPress={handleStartGuide}
-              >
-                <BadgeQuestionMark />
-              </Button>
-            </Tooltip>
-          )}
           {/* <NotificationDropdown currentCredits={user?.credits} />
           <Dropdown placement="bottom-end">
             <DropdownTrigger>

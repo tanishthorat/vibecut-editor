@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { Button } from "@heroui/button";
 import { Tooltip } from "@heroui/react";
 import {
@@ -28,8 +28,6 @@ import {
   setTracks,
   setIsCropping,
 } from "@/store/slices/editingSlice";
-import { useFileUpload } from "@/hooks/useFileUpload";
-import { addUploadedMedia } from "@/store/slices/mediaSlice";
 
 export type MediaMenuType = "video" | "audio" | "sticker" | "image" | null;
 const mediaCategories = [
@@ -69,9 +67,6 @@ export default function MediaPropertiesPanel({
     (state) => state.editing.canvasProperties,
   );
   const dispatch = useAppDispatch();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const { isUploading, error, uploadFile, clearError } = useFileUpload();
-  const reduxDispatch = useAppDispatch();
 
   useEffect(() => {
     if (selectedItem?.type === "video") {
@@ -172,29 +167,6 @@ export default function MediaPropertiesPanel({
   const handleBackClick = () => {
     setMediaMenu(null);
   };
-
-  const handleFileSelect = useCallback(
-    async (event: React.ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0];
-
-      if (!file || !mediaMenu) return;
-
-      const uploadedFile = await uploadFile(file, mediaMenu);
-
-      if (uploadedFile) {
-        reduxDispatch(addUploadedMedia(uploadedFile));
-        // Reset file input
-        if (fileInputRef.current) {
-          fileInputRef.current.value = "";
-        }
-      }
-    },
-    [mediaMenu, uploadFile, reduxDispatch],
-  );
-
-  const triggerFileInput = useCallback(() => {
-    fileInputRef.current?.click();
-  }, []);
 
   const handleFullscreenVideo = useCallback(() => {
     if (!selectedItem || selectedItem.type !== "video") return;
@@ -497,9 +469,6 @@ export default function MediaPropertiesPanel({
       </motion.div>
     );
   };
-
-  const showSelectedVideoContent =
-    selectedItem?.type === "video" || selectedItem?.type === "audio";
 
   // If onlyControls is true, only show the media properties without menu and content
   if (onlyControls) {

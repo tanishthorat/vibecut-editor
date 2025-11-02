@@ -72,7 +72,7 @@
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
   border-radius: 9999px; /* rounded-full */
-  background-color: #9eff3e; /* bg-gray-700 */
+  background-color: #44fff3b6; /* bg-gray-700 */
 }
 
 /* Dark mode styles */

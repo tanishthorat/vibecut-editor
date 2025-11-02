@@ -25,6 +25,7 @@ import {
   updateProjectThumbnail as updateThumbnailUtil,
   getVideoProject,
 } from "@/utils/videoProjectStorage";
+import { resetEditingState } from "@/store/slices/editingSlice";
 
 export const useVideoProject = () => {
   const dispatch = useAppDispatch();
@@ -64,6 +65,8 @@ export const useVideoProject = () => {
   const createNewProject = useCallback(async () => {
     try {
       dispatch(setLoading(true));
+      // Reset editing state before creating new project
+      dispatch(resetEditingState());
       dispatch(createNewUntitledProject());
 
       // Persist to localStorage
@@ -89,6 +92,8 @@ export const useVideoProject = () => {
     async (name?: string) => {
       try {
         dispatch(setLoading(true));
+        // Reset editing state before creating new project
+        dispatch(resetEditingState());
         dispatch(createNewProjectWithName(name));
 
         // Persist to localStorage

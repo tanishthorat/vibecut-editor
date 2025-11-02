@@ -26,17 +26,14 @@ import { Download, X, Clock, Video, FilePenIcon } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { startRender, checkRenderStatus } from "@/store/services/renderService";
 import { resetRender, addToHistory } from "@/store/slices/renderSlice";
+import { updateProjectRenderData } from "@/store/slices/videoProjectSlice";
 import FeedbackForm from "@/components/feedbackForm/FeedbackForm";
 import {
   markFeedbackSubmitted,
   hasFeedbackForProject,
-  storeProjectDataLocal,
-  getProjectData,
-  markFinalVideoEditMode,
   getFinalVideoEditMode,
+  getProjectData,
 } from "@/utils/projectStorage";
-import { setFinalShortfilmVideo } from "@/store/services/shortfilmService";
-import { setFinalTrailerVideo } from "@/store/services/scriptService";
 import { useVideoProject } from "@/hooks/useVideoProject";
 
 interface RenderDialogProps {
@@ -65,8 +62,7 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
     useAppSelector((state) => state.editing);
   const { currentProject } = useAppSelector((state) => state.project);
   const renderState = useAppSelector((state) => state.render);
-  const storyboard = useAppSelector((state) => state.project.storyboard);
-  const script = useAppSelector((state) => state.project.script);
+  const project = useAppSelector((state) => state.videoProject.activeProject);
   const renderCompletionProcessedRef = useRef<string | null>(null);
   const { activeProject, saveProject } = useVideoProject();
 
@@ -120,7 +116,7 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
     });
   }, [tracks, canvasProperties, compositionDurationInFrames, outputSettings]);
 
-  // Store render data in localStorage
+  // Store render data using Redux
   const storeRenderData = useCallback(
     (
       projectHash: string,
@@ -129,49 +125,36 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
     ) => {
       if (!currentProject?.id) return;
 
-      const renderData: RenderStorageData = {
+      const renderData = {
         lastRenderedProjectHash: projectHash,
         lastRenderedVideoUrl: videoUrl,
         lastRenderTimestamp: Date.now(),
         outputSettings: settings,
       };
 
-      // Store in project data
-      const existingProjectData = getProjectData(currentProject.id) || {
-        projectId: currentProject.id,
-        lastUpdated: new Date().toISOString(),
-      };
-
-      storeProjectDataLocal(currentProject.id, {
-        ...existingProjectData,
-        renderData,
-      });
+      dispatch(
+        updateProjectRenderData({
+          projectId: currentProject.id,
+          renderData,
+        }),
+      );
 
       setPersistedRenderData(renderData);
     },
-    [currentProject?.id],
+    [currentProject?.id, dispatch],
   );
 
   // Get the final video URL (prioritize current render, then persisted, then storyboard)
   const finalVideoUrl = useMemo(() => {
-    if (currentProject?.project_type === "SHORTFILM") {
-      return (
-        storyboard?.video_url ||
-        renderState.renderedVideoUrl ||
-        persistedRenderData?.lastRenderedVideoUrl
-      );
-    } else {
-      return (
-        script?.video_url ||
-        renderState.renderedVideoUrl ||
-        persistedRenderData?.lastRenderedVideoUrl
-      );
-    }
+    return (
+      project?.renderData?.lastRenderedVideoUrl ||
+      renderState.renderedVideoUrl ||
+      persistedRenderData?.lastRenderedVideoUrl
+    );
   }, [
     renderState.renderedVideoUrl,
     persistedRenderData?.lastRenderedVideoUrl,
-    storyboard?.video_url,
-    script?.video_url,
+    project?.renderData?.lastRenderedVideoUrl,
   ]);
 
   // Check if project has been modified since last render
@@ -260,25 +243,6 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
         );
 
         // Set final video in DB for shortfilms
-        if (
-          currentProject.project_type === "SHORTFILM" &&
-          currentProject.shortfilm_id
-        ) {
-          dispatch(
-            setFinalShortfilmVideo({
-              shortfilm_id: currentProject.shortfilm_id,
-              video_url: renderState.renderedVideoUrl,
-            }),
-          );
-        } else if (currentProject.trailer_id) {
-          dispatch(
-            setFinalTrailerVideo({
-              trailer_id: currentProject.trailer_id,
-              video_url: renderState.renderedVideoUrl,
-            }),
-          );
-          markFinalVideoEditMode(currentProject.id, "manual");
-        }
 
         // Add to render history
         dispatch(
@@ -313,7 +277,7 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
   }, [renderState.status, renderState.currentTaskId]);
 
   const handleStartRender = async () => {
-    if (!currentProject) return;
+    if (!activeProject) return;
 
     // Validate required settings
     if (
@@ -325,8 +289,8 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
     }
 
     const renderRequest = {
-      projectId: currentProject.id,
-      projectData: currentProject,
+      projectId: activeProject.id,
+      projectData: activeProject,
       composition: {
         tracks,
         canvasProperties: {
@@ -351,7 +315,7 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
     // Don't reset if there's a completed render and no changes
     if (!renderState.isRendering && renderState.status !== "completed") {
       dispatch(resetRender());
-      const projectData = getProjectData(currentProject?.id || "");
+      const projectData = getProjectData(activeProject?.id || "");
 
       setPersistedRenderData(projectData?.renderData as RenderStorageData);
     }
@@ -359,33 +323,26 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
   };
 
   const handleDownload = useCallback(async () => {
-    if (!finalVideoUrl || !currentProject) return;
+    if (!finalVideoUrl || !activeProject) return;
 
     try {
-      // Check if user has already given feedback for this specific project
-      if (hasFeedbackForCurrentProject) {
-        // User has already given feedback for this project, download directly
-        await performDownload();
+      await performDownload();
 
-        return;
-      }
-
-      // User hasn't given feedback for this project, show feedback form
-      setShowFeedbackForm(true);
-      // Don't proceed with download until feedback is handled
+      return;
+      // }
     } catch (error) {
       console.error("Download failed:", error);
     }
   }, [finalVideoUrl, currentProject, hasFeedbackForCurrentProject]);
 
   const performDownload = useCallback(async () => {
-    if (!finalVideoUrl || !currentProject) return;
+    if (!finalVideoUrl || !activeProject) return;
 
     try {
       const a = document.createElement("a");
 
       a.href = finalVideoUrl;
-      a.download = `${currentProject.name || "video"}.${outputSettings.format}`;
+      a.download = `${activeProject.name || "video"}.${outputSettings.format}`;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
 
@@ -449,16 +406,35 @@ export const RenderDialog: React.FC<RenderDialogProps> = ({
 
   // When render completes:
   useEffect(() => {
-    if (renderState.renderedVideoUrl && activeProject) {
-      // Save the render data to the video project
-      saveProject({
-        projectData: {
-          ...activeProject.projectData,
-          // Include any render-specific data
-        },
-      });
+    if (
+      renderState.renderedVideoUrl &&
+      activeProject &&
+      !renderCompletionProcessedRef.current
+    ) {
+      // Update project render data in Redux
+      dispatch(
+        updateProjectRenderData({
+          projectId: activeProject.id,
+          renderData: {
+            lastRenderedVideoUrl: renderState.renderedVideoUrl,
+            lastRenderedProjectHash: getCurrentProjectHash(),
+            lastRenderTimestamp: Date.now(),
+            outputSettings,
+          },
+        }),
+      );
+
+      // Mark as processed
+      renderCompletionProcessedRef.current = renderState.currentTaskId || null;
     }
-  }, [renderState.renderedVideoUrl, activeProject, saveProject]);
+  }, [
+    renderState.renderedVideoUrl,
+    renderState.currentTaskId,
+    activeProject,
+    dispatch,
+    getCurrentProjectHash,
+    outputSettings,
+  ]);
 
   return (
     <>

@@ -2,12 +2,13 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import Cookies from "js-cookie";
 import axios from "axios";
 
+import { VideoProject } from "../slices/videoProjectSlice";
+
 import { config } from "@/config";
-import Project from "@/models/project";
 
 export interface RenderRequest {
   projectId: string;
-  projectData?: Project;
+  projectData?: VideoProject;
   composition: {
     tracks: any[];
     canvasProperties: {

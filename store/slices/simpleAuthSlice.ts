@@ -28,6 +28,12 @@ const initialState: AuthState = {
 export const initializeAuth = createAsyncThunk("auth/initialize", async () => {
   return new Promise<FirebaseUser | null>((resolve) => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // Store the token in localStorage for persistence
+        user.getIdToken().then((token) => {
+          localStorage.setItem("firebase_token", token);
+        });
+      }
       unsubscribe();
       resolve(user);
     });
@@ -40,6 +46,14 @@ export const signInWithGoogle = createAsyncThunk(
     try {
       const result = await signInWithPopup(auth, googleProvider);
 
+      // Get and store the token
+      const token = await result.user.getIdToken();
+
+      localStorage.setItem("firebase_token", token);
+
+      // Create a cookie that will be visible to the middleware
+      document.cookie = `firebase_token=${token};path=/;max-age=7200;samesite=lax`;
+
       return result.user;
     } catch (error: any) {
       return rejectWithValue(error.message || "Google sign-in failed");
@@ -47,12 +61,26 @@ export const signInWithGoogle = createAsyncThunk(
   },
 );
 
+import { cleanupUserData } from "@/utils/authCleanup";
+
 export const signOutUser = createAsyncThunk(
   "auth/signOut",
   async (_, { rejectWithValue }) => {
     try {
+      // First sign out from Firebase
       await signOut(auth);
 
+      // Clean up all user data
+      cleanupUserData();
+
+      // Clear the auth cookie
+      document.cookie =
+        "firebase_token=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT;samesite=lax";
+
+      // Clear localStorage tokens
+      localStorage.removeItem("firebase_token");
+
+      // Return null to clear auth state
       return null;
     } catch (error: any) {
       return rejectWithValue(error.message || "Sign out failed");

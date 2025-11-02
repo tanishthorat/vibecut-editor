@@ -1,10 +1,33 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 import {
-  VideoProject,
   createUntitledProject,
   createProjectWithName,
 } from "@/utils/videoProjectStorage";
+// Add these interfaces
+interface RenderSettings {
+  format: "mp4" | "webm";
+  quality: "low" | "medium" | "high";
+  resolution: "720p" | "1080p" | "4k";
+}
+
+interface VideoRenderData {
+  lastRenderedProjectHash?: string;
+  lastRenderedVideoUrl?: string;
+  lastRenderTimestamp?: number;
+  outputSettings?: RenderSettings;
+}
+
+// Update VideoProject interface
+export interface VideoProject {
+  id: string;
+  name: string;
+  isUntitled: boolean;
+  createdAt: number;
+  updatedAt: number;
+  thumbnail?: string;
+  renderData?: VideoRenderData;
+}
 
 export interface VideoProjectState {
   projects: VideoProject[];
@@ -135,6 +158,44 @@ const videoProjectSlice = createSlice({
     clearActiveProject: (state) => {
       state.activeProject = null;
     },
+
+    // Add new reducer to update render data
+    updateProjectRenderData: (
+      state,
+      action: PayloadAction<{
+        projectId: string;
+        renderData: VideoRenderData;
+      }>,
+    ) => {
+      const { projectId, renderData } = action.payload;
+      const project = state.projects.find((p) => p.id === projectId);
+
+      if (project) {
+        project.renderData = {
+          ...project.renderData,
+          ...renderData,
+          lastRenderTimestamp: Date.now(),
+        };
+
+        if (state.activeProject?.id === projectId) {
+          state.activeProject.renderData = project.renderData;
+        }
+      }
+    },
+
+    // Add reducer to clear render data
+    clearProjectRenderData: (state, action: PayloadAction<string>) => {
+      const projectId = action.payload;
+      const project = state.projects.find((p) => p.id === projectId);
+
+      if (project) {
+        delete project.renderData;
+
+        if (state.activeProject?.id === projectId) {
+          delete state.activeProject.renderData;
+        }
+      }
+    },
   },
 });
 
@@ -150,6 +211,8 @@ export const {
   setLoading,
   setError,
   clearActiveProject,
+  updateProjectRenderData,
+  clearProjectRenderData,
 } = videoProjectSlice.actions;
 
 export default videoProjectSlice.reducer;

@@ -17,6 +17,8 @@ import {
 import { Button } from "@heroui/button";
 import { Spinner, Tooltip } from "@heroui/react";
 
+import { RenderDialog } from "./RenderDialog";
+
 import { useAppSelector, useAppDispatch } from "@/store";
 import {
   setIsSplitting,
@@ -427,10 +429,10 @@ export default function PlayerControls({
             </Button>
           </Tooltip>
 
-          {/* <RenderDialog
+          <RenderDialog
             isOpen={isRenderDialogOpen}
             onClose={() => setIsRenderDialogOpen(false)}
-          /> */}
+          />
         </div>
       </div>
     </div>

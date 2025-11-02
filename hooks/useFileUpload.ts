@@ -1,15 +1,11 @@
 import { useState, useCallback } from "react";
 
-interface UploadedFile {
-  id: string;
-  url: string;
-  pathname: string;
-  contentType: string;
-  size: number;
-  name: string;
-  type: "image" | "video" | "audio";
-  uploadedAt: string;
-}
+import { useAppDispatch } from "@/store";
+import {
+  UploadedMediaItem,
+  addUploadedMedia,
+  setIsLoading,
+} from "@/store/slices/mediaSlice";
 
 interface UseFileUploadReturn {
   isUploading: boolean;
@@ -17,19 +13,20 @@ interface UseFileUploadReturn {
   uploadFile: (
     file: File,
     fileType: "image" | "video" | "audio",
-  ) => Promise<UploadedFile | null>;
+  ) => Promise<UploadedMediaItem | null>;
   clearError: () => void;
 }
 
 export const useFileUpload = (): UseFileUploadReturn => {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
 
   const uploadFile = useCallback(
     async (
       file: File,
       fileType: "image" | "video" | "audio",
-    ): Promise<UploadedFile | null> => {
+    ): Promise<UploadedMediaItem | null> => {
       // Validate file type
       const validMimeTypes = {
         image: ["image/jpeg", "image/png", "image/gif", "image/webp"],
@@ -58,6 +55,7 @@ export const useFileUpload = (): UseFileUploadReturn => {
 
       setIsUploading(true);
       setError(null);
+      dispatch(setIsLoading(true));
 
       try {
         const formData = new FormData();
@@ -77,7 +75,7 @@ export const useFileUpload = (): UseFileUploadReturn => {
 
         const data = await response.json();
 
-        const uploadedFile: UploadedFile = {
+        const uploadedFile: UploadedMediaItem = {
           id: `${fileType}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
           url: data.url,
           pathname: data.pathname,
@@ -87,6 +85,9 @@ export const useFileUpload = (): UseFileUploadReturn => {
           type: fileType,
           uploadedAt: new Date().toISOString(),
         };
+
+        // Add to Redux store (which will also save to localStorage)
+        dispatch(addUploadedMedia(uploadedFile));
 
         return uploadedFile;
       } catch (err: any) {
@@ -99,9 +100,10 @@ export const useFileUpload = (): UseFileUploadReturn => {
         return null;
       } finally {
         setIsUploading(false);
+        dispatch(setIsLoading(false));
       }
     },
-    [],
+    [dispatch],
   );
 
   const clearError = useCallback(() => {

@@ -421,7 +421,8 @@ const editingSlice = createSlice({
 
       // Find existing text track or create new one
       let textTrack = state.tracks.find(
-        (track) => track.name.startsWith("Text") && track.name.includes("Layer"),
+        (track) =>
+          track.name.startsWith("Text") && track.name.includes("Layer"),
       );
 
       if (!textTrack) {
@@ -715,6 +716,19 @@ const editingSlice = createSlice({
         state.compositionDurationInFrames = newDuration;
       }
     },
+
+    resetEditingState: (state) => {
+      return {
+        ...initialState,
+        isLoading: false,
+        tracks: [], // Make sure tracks are empty
+        canvasProperties: DEFAULT_CANVAS_PROPERTIES,
+        textProperties: DEFAULT_TEXT_PROPERTIES,
+        videoProperties: DEFAULT_VIDEO_PROPERTIES,
+        solidProperties: DEFAULT_SOLID_PROPERTIES,
+        compositionDurationInFrames: 500,
+      };
+    },
   },
 });
 
@@ -753,6 +767,7 @@ export const {
   updateCompositionDuration,
   deleteTrack,
   deleteAllTracks,
+  resetEditingState,
 } = editingSlice.actions;
 
 export const useAppDispatch = () => useDispatch<AppDispatch>();

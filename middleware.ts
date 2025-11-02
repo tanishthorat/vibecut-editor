@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 // Public paths that don't require authentication
-const publicPaths = ["/", "/signin"];
+const publicPaths = ["/", "/signin", "/auth/signin"];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -13,7 +13,31 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // All other routes will be protected by client-side auth check
+  // Check for firebase token in cookies or local storage
+  const authToken =
+    request.cookies.get("token") || request.cookies.get("firebase_token");
+
+  // For client-side auth, we'll also check localStorage in the components
+  // Here we only do the server-side check to prevent unnecessary redirects
+  if (!authToken) {
+    // Create redirect response
+    const response = NextResponse.redirect(new URL("/signin", request.url));
+
+    // Only store callback for non-public paths that require redirect
+    if (!publicPaths.includes(pathname)) {
+      // Set secure cookie with callback URL - expires in 5 minutes
+      response.cookies.set("redirect_to", pathname, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 300, // 5 minutes
+        path: "/",
+      });
+    }
+
+    return response;
+  }
+
   return NextResponse.next();
 }
 

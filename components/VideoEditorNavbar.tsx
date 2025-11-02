@@ -1,8 +1,16 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Button, Input } from "@heroui/react";
-import { useRouter } from "next/navigation";
+import {
+  Avatar,
+  Button,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
+  Input,
+} from "@heroui/react";
+import { useRouter, usePathname } from "next/navigation";
 import { FiEdit2, FiCheck, FiX } from "react-icons/fi";
 import Link from "next/link";
 
@@ -10,6 +18,8 @@ import { Logo } from "./logo";
 
 import { useVideoProject } from "@/hooks/useVideoProject";
 import { b3 } from "@/components/primitives";
+import { useAppDispatch, useAppSelector } from "@/store";
+import { signOutUser } from "@/store/slices/simpleAuthSlice";
 
 interface VideoEditorNavbarProps {
   projectId?: string;
@@ -24,15 +34,30 @@ export default function VideoEditorNavbar({
 }: VideoEditorNavbarProps) {
   const { activeProject, renameCurrentProject } = useVideoProject();
   const router = useRouter();
+  const pathname = usePathname();
+  const dispatch = useAppDispatch();
   const [isEditing, setIsEditing] = useState(false);
   const [projectName, setProjectName] = useState("");
+  const user = useAppSelector((state) => state.auth.user);
 
-  // Update project name when activeProject changes
+  // Check if we're on the editor route
+  const isEditorRoute = pathname?.startsWith("/editor/");
+
+  const handleSignOut = async () => {
+    try {
+      await dispatch(signOutUser()).unwrap();
+      router.push("/signin");
+    } catch (error: any) {
+      // Error handling is managed by the Redux slice
+    }
+  };
+
+  // Update project name when activeProject changes - only in editor route
   useEffect(() => {
-    if (activeProject) {
+    if (isEditorRoute && activeProject) {
       setProjectName(activeProject.name || "Untitled Project");
     }
-  }, [activeProject]);
+  }, [activeProject, isEditorRoute]);
 
   const handleStartEditing = () => {
     setIsEditing(true);
@@ -80,7 +105,7 @@ export default function VideoEditorNavbar({
         {/* Left Section: Logo, Back Button, and Project Name */}
         <div className="flex items-center gap-4">
           {/* Logo */}
-          <Link href="/dashboard">
+          <Link href="/projects">
             <Logo className="w-[120px] h-8" />
           </Link>
 
@@ -97,64 +122,66 @@ export default function VideoEditorNavbar({
             </Button>
           </Tooltip> */}
 
-          {/* Project Name Section */}
-          <div className="flex items-center gap-2">
-            {isEditing ? (
-              <div className="flex items-center gap-2">
-                <Input
-                  // autoFocus
-                  className="w-48"
-                  classNames={{
-                    input: "text-white text-sm font-medium",
-                    inputWrapper: "bg-[#2D2D2D] border-[#5C5C5C] h-8",
-                  }}
-                  placeholder="Project name"
-                  size="sm"
-                  value={projectName}
-                  onChange={(e) => setProjectName(e.target.value)}
-                  onKeyDown={handleKeyPress}
-                />
-                <Button
-                  isIconOnly
-                  className="text-primary hover:text-primary-600"
-                  size="sm"
-                  variant="light"
-                  onPress={handleSaveName}
-                >
-                  <FiCheck size={16} />
-                </Button>
-                <Button
-                  isIconOnly
-                  className="text-rose-500 hover:text-rose-600"
-                  size="sm"
-                  variant="light"
-                  onPress={handleCancelEditing}
-                >
-                  <FiX size={16} />
-                </Button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 group">
-                <h1
-                  className={b3({
-                    class:
-                      "text-white font-medium border-b rounded-sm border-primary p-1.5 px-8 bg-neutral-950",
-                  })}
-                >
-                  {projectName}
-                </h1>
-                <Button
-                  isIconOnly
-                  className="text-gray-400 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                  size="sm"
-                  variant="light"
-                  onPress={handleStartEditing}
-                >
-                  <FiEdit2 size={14} />
-                </Button>
-              </div>
-            )}
-          </div>
+          {/* Project Name Section - Only shown in editor */}
+          {isEditorRoute && (
+            <div className="flex items-center gap-2">
+              {isEditing ? (
+                <div className="flex items-center gap-2">
+                  <Input
+                    // autoFocus
+                    className="w-48"
+                    classNames={{
+                      input: "text-white text-sm font-medium",
+                      inputWrapper: "bg-[#2D2D2D] border-[#5C5C5C] h-8",
+                    }}
+                    placeholder="Project name"
+                    size="sm"
+                    value={projectName}
+                    onChange={(e) => setProjectName(e.target.value)}
+                    onKeyDown={handleKeyPress}
+                  />
+                  <Button
+                    isIconOnly
+                    className="text-primary hover:text-primary-600"
+                    size="sm"
+                    variant="light"
+                    onPress={handleSaveName}
+                  >
+                    <FiCheck size={16} />
+                  </Button>
+                  <Button
+                    isIconOnly
+                    className="text-rose-500 hover:text-rose-600"
+                    size="sm"
+                    variant="light"
+                    onPress={handleCancelEditing}
+                  >
+                    <FiX size={16} />
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 group">
+                  <h1
+                    className={b3({
+                      class:
+                        "text-white font-medium border-b rounded-sm border-primary/70 p-0.5 px-16 bg-neutral-950 max-w-sm overflow-clip text-nowrap text-whitespace-nowrap text-ellipsis",
+                    })}
+                  >
+                    {projectName}
+                  </h1>
+                  <Button
+                    isIconOnly
+                    className="text-gray-400 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                    size="sm"
+                    variant="light"
+                    onPress={handleStartEditing}
+                  >
+                    <FiEdit2 size={14} />
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Center Section: Action Buttons */}
@@ -218,26 +245,31 @@ export default function VideoEditorNavbar({
           {/* <NotificationDropdown currentCredits={user?.credits} /> */}
 
           {/* User Avatar */}
-          {/* <Dropdown placement="bottom-end">
+          <Dropdown placement="bottom-end">
             <DropdownTrigger>
               <Avatar
+                showFallback
                 className="cursor-pointer"
-                name={user?.name}
+                fallback={
+                  <div className="text-white w-full h-full rounded-full flex items-center justify-center text-sm font-medium">
+                    {user?.displayName?.charAt(0)?.toUpperCase() || "U"}
+                  </div>
+                }
+                name={user?.displayName || "User"}
                 size="md"
-                src={user?.profile_picture || undefined}
+                src={user?.photoURL || ""}
               />
             </DropdownTrigger>
 
             <DropdownMenu>
               <DropdownItem key="projects" as={Link} href="/projects">
-                My Dashboard
+                Projects
               </DropdownItem>
-
-              <DropdownItem key="logout" color="danger" onPress={logout}>
+              <DropdownItem key="logout" color="danger" onPress={handleSignOut}>
                 Log Out
               </DropdownItem>
             </DropdownMenu>
-          </Dropdown> */}
+          </Dropdown>
         </div>
       </div>
     </header>
