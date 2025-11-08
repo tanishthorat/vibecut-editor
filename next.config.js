@@ -3,23 +3,23 @@ const nextConfig = {
   // Turbopack configuration (stable in Next.js 15.3.1+)
   turbopack: {
     rules: {
-      '*.svg': {
-        loaders: ['@svgr/webpack'],
-        as: '*.js',
+      "*.svg": {
+        loaders: ["@svgr/webpack"],
+        as: "*.js",
       },
     },
   },
-  
+
   webpack(config) {
     // Handle SVGs in production builds
     config.module.rules.push({
       test: /\.svg$/,
-      use: ['@svgr/webpack'],
+      use: ["@svgr/webpack"],
     });
-    
+
     return config;
   },
-  
+
   images: {
     domains: ["s3-alpha-sig.figma.com", "storage.googleapis.com"],
     remotePatterns: [

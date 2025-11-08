@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
       url: blob.url,
       pathname: blob.pathname,
       contentType: blob.contentType,
-      size: blob.size,
+      // size: blob.size,
     });
   } catch (error: any) {
     console.error("Upload error:", error);

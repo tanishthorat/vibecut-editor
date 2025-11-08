@@ -75,16 +75,19 @@ export default function WorkSpace() {
 
   // Load project data into editing state when active project changes
   useEffect(() => {
-    if (activeProject?.projectData) {
-      const { projectData } = activeProject;
+    const projectData = activeProject?.projectData;
 
+    if (projectData && "tracks" in projectData) {
       // Load tracks if they exist
       if (projectData.tracks && Array.isArray(projectData.tracks)) {
         dispatch(setTracks(projectData.tracks));
       }
 
       // Load composition duration if it exists
-      if (projectData.compositionDurationInFrames) {
+      if (
+        "compositionDurationInFrames" in projectData &&
+        projectData.compositionDurationInFrames
+      ) {
         dispatch(
           setCompositionDuration(projectData.compositionDurationInFrames),
         );

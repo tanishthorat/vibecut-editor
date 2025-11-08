@@ -11,9 +11,10 @@ import {
 } from "@heroui/react";
 import { addToast } from "@heroui/react";
 import Cookies from "js-cookie";
+import axios from "axios";
 
 import { config } from "@/config";
-import axios from "@/utils/axiosInterceptor";
+// import axios from "@/utils/axiosInterceptor";
 
 interface PasswordManagementFormProps {
   hasPassword?: boolean;

@@ -3,6 +3,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import {
   createUntitledProject,
   createProjectWithName,
+  VideoProject as BaseVideoProject,
 } from "@/utils/videoProjectStorage";
 // Add these interfaces
 interface RenderSettings {
@@ -18,14 +19,8 @@ interface VideoRenderData {
   outputSettings?: RenderSettings;
 }
 
-// Update VideoProject interface
-export interface VideoProject {
-  id: string;
-  name: string;
-  isUntitled: boolean;
-  createdAt: number;
-  updatedAt: number;
-  thumbnail?: string;
+// Extend VideoProject with renderData
+export interface VideoProject extends BaseVideoProject {
   renderData?: VideoRenderData;
 }
 

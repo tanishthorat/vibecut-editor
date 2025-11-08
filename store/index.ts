@@ -5,7 +5,6 @@ import authReducer from "./slices/simpleAuthSlice";
 import projectReducer from "./slices/projectSlice";
 import editingReducer from "./slices/editingSlice";
 import creditsReducer from "./slices/creditsSlice";
-import filmGenerationReducer from "./slices/filmGenerationSlice";
 import renderReducer from "./slices/renderSlice";
 import videoProjectReducer from "./slices/videoProjectSlice";
 import mediaReducer from "./slices/mediaSlice";
@@ -17,7 +16,6 @@ export const store = configureStore({
     project: projectReducer,
     editing: editingReducer,
     credits: creditsReducer,
-    filmGeneration: filmGenerationReducer,
     render: renderReducer,
     videoProject: videoProjectReducer,
     media: mediaReducer,

@@ -14,6 +14,7 @@ export interface VideoProject {
     canvasProperties: any;
     compositionDurationInFrames: number;
     outputSettings?: any;
+    uploadedMedia?: any[];
   };
 }
 

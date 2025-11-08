@@ -335,7 +335,14 @@ export default function VideoProjectsPage() {
                           </div>
                           {editingProject === project.id ? (
                             <div className="flex items-center gap-2">
-                              <div onClick={(e) => e.stopPropagation()}>
+                              <div
+                                role="button"
+                                tabIndex={0}
+                                onClick={(e) => e.stopPropagation()}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Escape") handleCancelRename();
+                                }}
+                              >
                                 <Input
                                   className="w-48"
                                   classNames={{
@@ -353,7 +360,15 @@ export default function VideoProjectsPage() {
                                   }
                                 />
                               </div>
-                              <div onClick={(e) => e.stopPropagation()}>
+                              <div
+                                role="button"
+                                tabIndex={0}
+                                onClick={(e) => e.stopPropagation()}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter")
+                                    handleSaveRename(project.id);
+                                }}
+                              >
                                 <Button
                                   isIconOnly
                                   className="text-green-400 hover:text-green-300"
@@ -364,7 +379,14 @@ export default function VideoProjectsPage() {
                                   <FiCheck size={14} />
                                 </Button>
                               </div>
-                              <div onClick={(e) => e.stopPropagation()}>
+                              <div
+                                role="button"
+                                tabIndex={0}
+                                onClick={(e) => e.stopPropagation()}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Escape") handleCancelRename();
+                                }}
+                              >
                                 <Button
                                   isIconOnly
                                   className="text-red-400 hover:text-red-300"
@@ -381,7 +403,18 @@ export default function VideoProjectsPage() {
                               <span className="text-white text-sm">
                                 {project.name || "Untitled Project"}
                               </span>
-                              <div onClick={(e) => e.stopPropagation()}>
+                              <div
+                                role="button"
+                                tabIndex={0}
+                                onClick={(e) => e.stopPropagation()}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter")
+                                    handleStartRename(
+                                      project.id,
+                                      project.name || "Untitled Project",
+                                    );
+                                }}
+                              >
                                 <Button
                                   isIconOnly
                                   className="text-gray-400 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
