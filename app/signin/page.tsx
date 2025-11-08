@@ -212,21 +212,7 @@ export default function SignInPage() {
               <div className="flex justify-center gap-6 text-sm">
                 <a
                   className="text-primary hover:text-purple-300 hover:underline transition-colors"
-                  href="#"
-                >
-                  Terms
-                </a>
-                <span className="text-neutral-700">|</span>
-                <a
-                  className="text-primary hover:text-purple-300 hover:underline transition-colors"
-                  href="#"
-                >
-                  Privacy Statement
-                </a>
-                <span className="text-neutral-700">|</span>
-                <a
-                  className="text-primary hover:text-purple-300 hover:underline transition-colors"
-                  href="#"
+                  href="/privacy"
                 >
                   Privacy Policy
                 </a>
@@ -234,7 +220,7 @@ export default function SignInPage() {
               <div className="flex justify-center gap-6 text-sm text-neutral-600">
                 <a
                   className="hover:text-purple-400 hover:underline transition-colors"
-                  href="#"
+                  href="/help"
                 >
                   Account help
                 </a>

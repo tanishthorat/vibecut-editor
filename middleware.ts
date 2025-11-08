@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 // Public paths that don't require authentication
-const publicPaths = ["/", "/signin", "/auth/signin"];
+const publicPaths = ["/", "/signin", "/auth/signin", "/privacy", "/help"];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

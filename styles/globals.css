@@ -2,6 +2,100 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  /* Flex center utility */
+  .flex-center {
+    @apply flex items-center justify-center;
+  }
+
+  /* Absolute center utility */
+  .absolute-center {
+    @apply absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2;
+  }
+
+  /* Loading Spinner */
+  .three-body {
+    @apply relative inline-block h-20 w-20;
+  }
+
+  .three-body__dot {
+    @apply absolute h-3 w-3 rounded-full bg-cyan-400;
+    animation: spin78236 0.8s infinite linear;
+  }
+
+  .three-body__dot:nth-child(1) {
+    @apply left-0 bottom-1.5;
+    animation-delay: -0.32s;
+  }
+
+  .three-body__dot:nth-child(2) {
+    @apply left-7 bottom-1.5;
+    animation-delay: -0.16s;
+  }
+
+  .three-body__dot:nth-child(3) {
+    @apply left-14 bottom-1.5;
+  }
+
+  @keyframes spin78236 {
+    0%,
+    50%,
+    100% {
+      transform: scale(1);
+    }
+    25% {
+      transform: scale(0);
+    }
+  }
+
+  /* Hero Heading */
+  .special-font {
+    font-family: "Zentry", sans-serif;
+  }
+
+  .hero-heading {
+    @apply text-5xl font-black uppercase leading-none md:text-[6rem];
+  }
+
+  .font-robert-regular {
+    font-family: "Robert Regular", sans-serif;
+  }
+
+  .font-general {
+    font-family: "General Sans", sans-serif;
+  }
+
+  /* Mask Clip Path */
+  .mask-clip-path {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  /* Custom Colors */
+  .bg-blue-75 {
+    background-color: #dfdff2;
+  }
+
+  .bg-blue-100 {
+    background-color: #ffffff;
+  }
+
+  .text-blue-75 {
+    color: #dfdff2;
+  }
+
+  .text-blue-100 {
+    color: #ffffff;
+  }
+
+  .bg-violet-50 {
+    background-color: #e0d4ff;
+  }
+
+  .bg-yellow-300 {
+    background-color: #fef08a;
+  }
+}
+
 ::view-transition {
   background: #88cf42; /* Match your header background color */
 }
