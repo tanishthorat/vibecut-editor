@@ -477,9 +477,7 @@ function WorkSpaceContent() {
             {
               src: dragData.src || "",
               from: currentFrame,
-              durationInFrames: Math.floor(
-                (dragData.duration || 5) * VIDEO_FPS,
-              ),
+              durationInFrames: dragData.duration || 150, // dragData.duration is already in frames
             },
             canvasProperties,
             maxZIndex,
@@ -491,7 +489,7 @@ function WorkSpaceContent() {
             {
               src: dragData.src || "",
               from: currentFrame,
-              durationInFrames: 150, // Default 5 seconds
+              durationInFrames: dragData.duration || 150, // Default 5 seconds (150 frames)
             },
             canvasProperties,
             maxZIndex,
@@ -503,9 +501,7 @@ function WorkSpaceContent() {
             {
               src: dragData.src || "",
               from: currentFrame,
-              durationInFrames: Math.floor(
-                (dragData.duration || 5) * VIDEO_FPS,
-              ),
+              durationInFrames: dragData.duration || 150, // dragData.duration is already in frames
             },
             canvasProperties,
             maxZIndex,

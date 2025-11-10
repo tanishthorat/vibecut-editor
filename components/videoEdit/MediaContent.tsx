@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback } from "react";
+import React, { useRef, useCallback } from "react";
 import { Button } from "@heroui/button";
 import { Plus, Loader2 } from "lucide-react";
 
@@ -9,140 +9,11 @@ import { cn } from "@/utils/cn";
 import { useAppSelector } from "@/store";
 import { useFileUpload } from "@/hooks/useFileUpload";
 
-interface VideoData {
-  id: string;
-  src: string;
-  title: string;
-}
-
-interface AudioData {
-  id: string;
-  src: string;
-  title: string;
-  artist?: string;
-}
-
-interface ImageData {
-  id: string;
-  src: string;
-  title: string;
-}
-
 interface MediaContentProps {
   className?: string;
   delay?: number;
   contentType: MediaMenuType;
 }
-
-// Static fallback content - Dummy data from public sources
-const DUMMY_VIDEOS: VideoData[] = [
-  {
-    id: "dummy-video-1",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    title: "Big Buck Bunny - Sample Video 1",
-  },
-  {
-    id: "dummy-video-2",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-    title: "Elephants Dream - Sample Video 2",
-  },
-  {
-    id: "dummy-video-3",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-    title: "For Bigger Blazes - Sample Video 3",
-  },
-  {
-    id: "dummy-video-4",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-    title: "For Bigger Escapes - Sample Video 4",
-  },
-  {
-    id: "dummy-video-5",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
-    title: "Sintel - Sample Video 5",
-  },
-  {
-    id: "dummy-video-6",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
-    title: "Tears of Steel - Sample Video 6",
-  },
-];
-
-const DUMMY_IMAGES: ImageData[] = [
-  {
-    id: "dummy-image-1",
-    src: "https://picsum.photos/800/600?random=1",
-    title: "Sample Image 1",
-  },
-  {
-    id: "dummy-image-2",
-    src: "https://picsum.photos/800/600?random=2",
-    title: "Sample Image 2",
-  },
-  {
-    id: "dummy-image-3",
-    src: "https://picsum.photos/800/600?random=3",
-    title: "Sample Image 3",
-  },
-  {
-    id: "dummy-image-4",
-    src: "https://picsum.photos/800/600?random=4",
-    title: "Sample Image 4",
-  },
-  {
-    id: "dummy-image-5",
-    src: "https://picsum.photos/800/600?random=5",
-    title: "Sample Image 5",
-  },
-  {
-    id: "dummy-image-6",
-    src: "https://picsum.photos/800/600?random=6",
-    title: "Sample Image 6",
-  },
-  {
-    id: "dummy-image-7",
-    src: "https://picsum.photos/800/600?random=7",
-    title: "Sample Image 7",
-  },
-  {
-    id: "dummy-image-8",
-    src: "https://picsum.photos/800/600?random=8",
-    title: "Sample Image 8",
-  },
-];
-
-const DUMMY_AUDIO: AudioData[] = [
-  {
-    id: "dummy-audio-1",
-    src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-    title: "Background Music 1",
-    artist: "SoundHelix",
-  },
-  {
-    id: "dummy-audio-2",
-    src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-    title: "Background Music 2",
-    artist: "SoundHelix",
-  },
-  {
-    id: "dummy-audio-3",
-    src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
-    title: "Background Music 3",
-    artist: "SoundHelix",
-  },
-  {
-    id: "dummy-audio-4",
-    src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
-    title: "Voiceover Track 1",
-    artist: "Sample Audio",
-  },
-  {
-    id: "dummy-audio-5",
-    src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
-    title: "Voiceover Track 2",
-    artist: "Sample Audio",
-  },
-];
 
 export const MediaContent: React.FC<MediaContentProps> = ({
   className = "grid grid-cols-2 gap-4",
@@ -151,7 +22,6 @@ export const MediaContent: React.FC<MediaContentProps> = ({
 }) => {
   const uploadedMedia = useAppSelector((state) => state.media.uploadedMedia);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isDragOver, setIsDragOver] = useState(false);
   const { isUploading, error, uploadFile, clearError } = useFileUpload();
 
   // File upload handlers
@@ -190,30 +60,6 @@ export const MediaContent: React.FC<MediaContentProps> = ({
     [handleFileSelect],
   );
 
-  const handleDragOver = useCallback((event: React.DragEvent) => {
-    event.preventDefault();
-    setIsDragOver(true);
-  }, []);
-
-  const handleDragLeave = useCallback((event: React.DragEvent) => {
-    event.preventDefault();
-    setIsDragOver(false);
-  }, []);
-
-  const handleDrop = useCallback(
-    (event: React.DragEvent) => {
-      event.preventDefault();
-      setIsDragOver(false);
-
-      const files = event.dataTransfer.files;
-
-      if (files) {
-        handleFileSelect(files);
-      }
-    },
-    [handleFileSelect],
-  );
-
   const triggerFileInput = useCallback(() => {
     fileInputRef.current?.click();
   }, []);
@@ -237,31 +83,13 @@ export const MediaContent: React.FC<MediaContentProps> = ({
       (item) => item.type === contentType,
     );
 
-    // If we have uploaded media, return it with mapped items
-    if (uploadedOfType.length > 0) {
-      return uploadedOfType.map((media) => ({
-        id: media.id,
-        src: media.url,
-        title: media.name,
-        ...(media.type === "audio" && { artist: "Uploaded" }),
-      }));
-    }
-
-    // Otherwise return dummy content
-    switch (contentType) {
-      case "video":
-        return DUMMY_VIDEOS;
-      case "audio":
-        return DUMMY_AUDIO;
-      case "image":
-        return DUMMY_IMAGES;
-      default:
-        return [];
-    }
-  };
-
-  const getDisplayTitle = (item: VideoData | AudioData | ImageData): string => {
-    return item.title;
+    // Return uploaded content with mapped items
+    return uploadedOfType.map((media) => ({
+      id: media.id,
+      src: media.url,
+      title: media.name,
+      ...(media.type === "audio" && { artist: "Uploaded" }),
+    }));
   };
 
   const getEmptyStateMessage = (): string => {
@@ -330,16 +158,32 @@ export const MediaContent: React.FC<MediaContentProps> = ({
           )}
         </div>
       )}
-      <div
-        className={cn("pb-16")}
-        onDragLeave={handleDragLeave}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
-      >
+      <div className={cn("pb-16")}>
         {/* Content Grid */}
-        {content.length === 0 && !canUpload ? (
-          <div className="flex items-center justify-center h-32 text-gray-500">
-            <p className="text-center">{getEmptyStateMessage()}</p>
+        {content.length === 0 ? (
+          <div
+            className="flex flex-col items-center justify-center h-48 text-gray-500 border-2 border-dashed border-gray-700 rounded-lg cursor-pointer hover:border-gray-600 hover:bg-gray-900/30 transition-all"
+            role={canUpload ? "button" : undefined}
+            tabIndex={canUpload ? 0 : undefined}
+            onClick={canUpload ? triggerFileInput : undefined}
+            onKeyDown={
+              canUpload
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      triggerFileInput();
+                    }
+                  }
+                : undefined
+            }
+          >
+            <p className="text-center text-lg mb-2">{getEmptyStateMessage()}</p>
+            {canUpload && (
+              <p className="text-center text-sm text-gray-600">
+                Click here or the upload button above to add {contentType}s to
+                your project
+              </p>
+            )}
           </div>
         ) : (
           <div
@@ -349,33 +193,16 @@ export const MediaContent: React.FC<MediaContentProps> = ({
               contentType === "audio" && "space-y-3",
             )}
           >
-            {/* Show uploaded content first */}
-            {uploadedMedia
-              .filter((item) => item.type === contentType)
-              .map((media, index) => (
-                <ContentPreview
-                  key={media.id}
-                  delay={delay}
-                  index={index}
-                  src={media.url}
-                  title={media.name}
-                  variant={contentType}
-                />
-              ))}
-
-            {/* Then show dummy content if no uploaded content */}
-            {uploadedMedia.filter((item) => item.type === contentType)
-              .length === 0 &&
-              content.map((item, index) => (
-                <ContentPreview
-                  key={item.id}
-                  delay={delay}
-                  index={index + uploadedMedia.length}
-                  src={item.src}
-                  title={getDisplayTitle(item)}
-                  variant={contentType}
-                />
-              ))}
+            {content.map((item, index) => (
+              <ContentPreview
+                key={item.id}
+                delay={delay}
+                index={index}
+                src={item.src}
+                title={item.title}
+                variant={contentType}
+              />
+            ))}
           </div>
         )}
 
