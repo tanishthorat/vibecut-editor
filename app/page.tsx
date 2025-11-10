@@ -19,6 +19,7 @@ gsap.registerPlugin(ScrollTrigger);
 const Hero = () => {
   const [currentIndex, setCurrentIndex] = useState(1);
   const [hasClicked, setHasClicked] = useState(false);
+  const router = useRouter();
 
   const [loading, setLoading] = useState(true);
   const [loadedVideos, setLoadedVideos] = useState(0);
@@ -197,6 +198,7 @@ const Hero = () => {
               id="watch-trailer"
               leftIcon={<TiLocationArrow size={24} />}
               title="Start Creating"
+              onClick={() => router.push("/projects")}
             />
           </div>
         </div>

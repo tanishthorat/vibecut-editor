@@ -33,13 +33,23 @@ import {
 } from "@/store/slices/editingSlice";
 import { DragProvider } from "@/contexts/DragContext";
 import { useVideoProject } from "@/hooks/useVideoProject";
+import { useDrag } from "@/contexts/DragContext";
+import {
+  generateId,
+  createTextItem,
+  createVideoItem,
+  createImageItem,
+  createAudioItem,
+} from "@/utils/itemFactory";
 
 export const DURATION_IN_FRAMES = 500;
 export const VIDEO_FPS = 30;
 
-export default function WorkSpace() {
+// Inner component that uses the drag context
+function WorkSpaceContent() {
   const dispatch = useAppDispatch();
-  const { activeProject, createNewProject } = useVideoProject();
+  const { activeProject } = useVideoProject();
+  const { dragData, isDragging, setIsDragging, setDragData } = useDrag();
 
   const playerRef = useRef<PlayerRef>(null);
   // Get state from Redux
@@ -77,7 +87,9 @@ export default function WorkSpace() {
   useEffect(() => {
     const projectData = activeProject?.projectData;
 
-    if (projectData && "tracks" in projectData) {
+    // Only load if we have project data AND current tracks are empty
+    // This prevents overwriting tracks when project updates (like render data changes)
+    if (projectData && "tracks" in projectData && tracks.length === 0) {
       // Load tracks if they exist
       if (projectData.tracks && Array.isArray(projectData.tracks)) {
         dispatch(setTracks(projectData.tracks));
@@ -93,7 +105,7 @@ export default function WorkSpace() {
         );
       }
     }
-  }, [activeProject, dispatch]);
+  }, [activeProject?.id, dispatch]); // Only depend on project ID, not the entire project object
 
   const setIsTextEditing = useCallback(
     (isTextEditing: boolean) => {
@@ -431,6 +443,119 @@ export default function WorkSpace() {
     [],
   );
 
+  // Handle drag over preview area
+  const handlePreviewDragOver = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      // Show drop indicator
+    },
+    [],
+  );
+
+  // Handle drop on preview area
+  const handlePreviewDrop = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (!dragData) return;
+
+      // Create a new track for the dropped item
+      const newTrackId = generateId("track");
+      const maxZIndex =
+        Math.max(
+          ...tracks.flatMap((t) => t.items.map((i) => i.zIndex || 1)),
+          0,
+        ) + 1;
+
+      let newItem: Item | null = null;
+
+      switch (dragData.type) {
+        case "video":
+          newItem = createVideoItem(
+            {
+              src: dragData.src || "",
+              from: currentFrame,
+              durationInFrames: Math.floor(
+                (dragData.duration || 5) * VIDEO_FPS,
+              ),
+            },
+            canvasProperties,
+            maxZIndex,
+          );
+          break;
+
+        case "image":
+          newItem = createImageItem(
+            {
+              src: dragData.src || "",
+              from: currentFrame,
+              durationInFrames: 150, // Default 5 seconds
+            },
+            canvasProperties,
+            maxZIndex,
+          );
+          break;
+
+        case "audio":
+          newItem = createAudioItem(
+            {
+              src: dragData.src || "",
+              from: currentFrame,
+              durationInFrames: Math.floor(
+                (dragData.duration || 5) * VIDEO_FPS,
+              ),
+            },
+            canvasProperties,
+            maxZIndex,
+          );
+          break;
+
+        case "text":
+          newItem = createTextItem(
+            {
+              text: dragData.title || "New Text",
+              from: currentFrame,
+              durationInFrames: 150,
+            },
+            canvasProperties,
+            maxZIndex,
+          );
+          break;
+      }
+
+      if (newItem) {
+        // Create new track with the item
+        const newTrack: Track = {
+          id: newTrackId,
+          name: `Track ${tracks.length + 1}`,
+          items: [newItem],
+          zIndex: maxZIndex,
+        };
+
+        // Add the new track to tracks
+        dispatch(setTracks([...tracks, newTrack]));
+
+        // Select the newly created item
+        dispatch(setSelectedItem({ item: newItem }));
+      }
+
+      // Clear drag data
+      setDragData(null);
+      setIsDragging(false);
+    },
+    [
+      dragData,
+      currentFrame,
+      tracks,
+      canvasProperties,
+      dispatch,
+      setDragData,
+      setIsDragging,
+    ],
+  );
+
   if (false) {
     return (
       <div className="w-full h-screen bg-black flex items-center justify-center">
@@ -440,109 +565,120 @@ export default function WorkSpace() {
   }
 
   return (
-    <DragProvider>
-      <div className="w-full flex flex-col h-screen overflow-hidden">
-        <div className="flex flex-1 min-h-0">
-          <ToolPanel />
-          <div className="flex-1 flex flex-col min-h-0">
-            <div className="flex-1 flex min-h-0 max-h-[60vh]  mr-6">
-              <div className="w-[355px] h-full bg-neutral-950 flex-shrink-0 select-none">
-                {/* Text Properties Panel */}
-                {currentTool === "text" && (
-                  <TextPropertiesPanel changeItem={changeItem} />
-                )}
-                {currentTool === "media" && <MediaPropertiesPanel />}
-                {currentTool === "controls" && (
-                  <MediaPropertiesPanel onlyControls />
-                )}
-              </div>
-              <div className="relative flex-1 flex flex-col min-h-0 ml-2">
-                <div className="absolute top-2 right-2 z-10 bg-black/80 backdrop-blur-sm border border-neutral-700 rounded-md px-2 py-0.5 select-none">
-                  <div className="flex items-center gap-2 text-xs text-white/80">
-                    <span className="text-white/60">Canvas:</span>
-                    <span className="font-medium text-white/60">
-                      {canvasProperties.width} × {canvasProperties.height}
-                    </span>
-                  </div>
+    <div className="w-full flex flex-col h-screen overflow-hidden">
+      <div className="flex flex-1 min-h-0">
+        <ToolPanel />
+        <div className="flex-1 flex flex-col min-h-0">
+          <div className="flex-1 flex min-h-0 max-h-[60vh]  mr-6">
+            <div className="w-[355px] h-full bg-neutral-950 flex-shrink-0 select-none">
+              {/* Text Properties Panel */}
+              {currentTool === "text" && (
+                <TextPropertiesPanel changeItem={changeItem} />
+              )}
+              {currentTool === "media" && <MediaPropertiesPanel />}
+              {currentTool === "controls" && (
+                <MediaPropertiesPanel onlyControls />
+              )}
+            </div>
+            <div className="relative flex-1 flex flex-col min-h-0 ml-2">
+              <div className="absolute top-2 right-2 z-10 bg-black/80 backdrop-blur-sm border border-neutral-700 rounded-md px-2 py-0.5 select-none">
+                <div className="flex items-center gap-2 text-xs text-white/80">
+                  <span className="text-white/60">Canvas:</span>
+                  <span className="font-medium text-white/60">
+                    {canvasProperties.width} × {canvasProperties.height}
+                  </span>
                 </div>
+              </div>
+              <div
+                aria-label="Click to deselect current layer"
+                className="flex-1 p-6 py-8 min-h-0 flex items-center justify-center cursor-default"
+                role="button"
+                tabIndex={0}
+                onClick={handleContainerClick}
+                onKeyDown={handleContainerKeyDown}
+              >
+                {false && (
+                  <div className="absolute flex items-center justify-center h-full p-1 max-h-[460px] w-[820px] mx-auto">
+                    <Skeleton className="h-full w-full" />
+                    <div className="absolute text-xl text-white/50">
+                      <Spinner
+                        color="primary"
+                        size="md"
+                        style={{
+                          top: "50%",
+                          left: "50%",
+                          transform: "translate(-50%, -50%)",
+                        }}
+                      />
+                      <p>loading...</p>
+                    </div>
+                  </div>
+                )}
                 <div
-                  aria-label="Click to deselect current layer"
-                  className="flex-1 p-6 py-8 min-h-0 flex items-center justify-center cursor-default"
+                  aria-label="Video player container"
+                  className={`w-full max-w-[820px] h-full max-h-[460px] bg-black cursor-default ${
+                    isDragging ? "ring-2 ring-amber-500/50 ring-offset-0" : ""
+                  }`}
                   role="button"
                   tabIndex={0}
-                  onClick={handleContainerClick}
-                  onKeyDown={handleContainerKeyDown}
+                  onClick={handlePlayerWrapperClick}
+                  onDragOver={handlePreviewDragOver}
+                  onDrop={handlePreviewDrop}
+                  onKeyDown={handlePlayerWrapperKeyDown}
                 >
-                  {false && (
-                    <div className="absolute flex items-center justify-center h-full p-1 max-h-[460px] w-[820px] mx-auto">
-                      <Skeleton className="h-full w-full" />
-                      <div className="absolute text-xl text-white/50">
-                        <Spinner
-                          color="primary"
-                          size="md"
-                          style={{
-                            top: "50%",
-                            left: "50%",
-                            transform: "translate(-50%, -50%)",
-                          }}
-                        />
-                        <p>loading...</p>
-                      </div>
-                    </div>
-                  )}
-                  <div
-                    aria-label="Video player container"
-                    className="w-full max-w-[820px] h-full max-h-[460px] bg-black cursor-default"
-                    role="button"
-                    tabIndex={0}
-                    onClick={handlePlayerWrapperClick}
-                    onKeyDown={handlePlayerWrapperKeyDown}
-                  >
-                    <Player
-                      ref={playerRef}
-                      autoPlay={false}
-                      clickToPlay={false}
-                      component={MyComposition}
-                      compositionHeight={canvasProperties.height}
-                      compositionWidth={canvasProperties.width}
-                      controls={false}
-                      doubleClickToFullscreen={true}
-                      durationInFrames={compositionDurationInFrames}
-                      fps={VIDEO_FPS}
-                      inputProps={inputProps}
-                      loop={false}
-                      overflowVisible={true}
-                      showVolumeControls={false}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        // display: isLoading ? "none" : "",
-                      }}
-                    />
-                  </div>
+                  <Player
+                    ref={playerRef}
+                    autoPlay={false}
+                    clickToPlay={false}
+                    component={MyComposition}
+                    compositionHeight={canvasProperties.height}
+                    compositionWidth={canvasProperties.width}
+                    controls={false}
+                    doubleClickToFullscreen={true}
+                    durationInFrames={compositionDurationInFrames}
+                    fps={VIDEO_FPS}
+                    inputProps={inputProps}
+                    loop={false}
+                    overflowVisible={true}
+                    showVolumeControls={false}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      // display: isLoading ? "none" : "",
+                    }}
+                  />
                 </div>
-
-                <PlayerControls
-                  currentFrame={currentFrame}
-                  durationInFrames={compositionDurationInFrames}
-                  fps={VIDEO_FPS}
-                  playerRef={playerRef}
-                  onFrameChange={handleFrameChange}
-                />
               </div>
-            </div>
 
-            <Timeline
-              currentFrame={currentFrame}
-              durationInFrames={compositionDurationInFrames}
-              fps={VIDEO_FPS}
-              tracks={tracks}
-              onFrameChange={handleFrameChange}
-              onTracksChange={handleTracksChange}
-            />
+              <PlayerControls
+                currentFrame={currentFrame}
+                durationInFrames={compositionDurationInFrames}
+                fps={VIDEO_FPS}
+                playerRef={playerRef}
+                onFrameChange={handleFrameChange}
+              />
+            </div>
           </div>
+
+          <Timeline
+            currentFrame={currentFrame}
+            durationInFrames={compositionDurationInFrames}
+            fps={VIDEO_FPS}
+            tracks={tracks}
+            onFrameChange={handleFrameChange}
+            onTracksChange={handleTracksChange}
+          />
         </div>
       </div>
+    </div>
+  );
+}
+
+// Wrapper component that provides DragContext
+export default function WorkSpace() {
+  return (
+    <DragProvider>
+      <WorkSpaceContent />
     </DragProvider>
   );
 }

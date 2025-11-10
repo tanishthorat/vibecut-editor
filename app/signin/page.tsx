@@ -44,12 +44,12 @@ export default function SignInPage() {
     }
   }, [isInitialized, isAuthenticated, router]);
 
-  // Show loading while auth is initializing
+  // Show loading while checking auth status
   if (!isInitialized) {
     return <AuthLoading fullScreen={true} />;
   }
 
-  // If already authenticated, show loading while redirecting
+  // Show loading if already authenticated (while redirecting)
   if (isAuthenticated) {
     return <AuthLoading fullScreen={true} />;
   }

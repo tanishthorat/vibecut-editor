@@ -64,6 +64,28 @@ export default function VideoProjectsPage() {
   } = useDisclosure();
   const [newProjectName, setNewProjectName] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+  const [filterOption, setFilterOption] = useState<"all" | "recent" | "oldest">(
+    "recent",
+  );
+
+  // Filter and sort projects based on selected option
+  const filteredProjects = React.useMemo(() => {
+    if (!projects) return [];
+
+    const sorted = [...projects].sort((a, b) => {
+      switch (filterOption) {
+        case "recent":
+          return b.updatedAt - a.updatedAt; // Newest first
+        case "oldest":
+          return a.updatedAt - b.updatedAt; // Oldest first
+        case "all":
+        default:
+          return b.updatedAt - a.updatedAt; // Default to recent
+      }
+    });
+
+    return sorted;
+  }, [projects, filterOption]);
 
   const handleCreateNew = () => {
     // Open modal instead of creating project immediately
@@ -250,24 +272,59 @@ export default function VideoProjectsPage() {
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2 text-sm text-[#888]">
                   <span>Filter</span>
-                  <Button
-                    className="border-[#5C5C5C] text-[#888] hover:bg-[#2D2D2D] px-2 py-1 text-xs"
-                    endContent={<FiChevronDown size={14} />}
-                    size="sm"
-                    variant="bordered"
-                  >
-                    Filter Recent Files
-                  </Button>
+                  <Dropdown className="bg-neutral-900">
+                    <DropdownTrigger>
+                      <Button
+                        className="border-[#5C5C5C] text-[#888] hover:bg-[#2D2D2D] px-2 py-1 text-xs"
+                        endContent={<FiChevronDown size={14} />}
+                        size="sm"
+                        variant="bordered"
+                      >
+                        {filterOption === "recent"
+                          ? "Most Recent"
+                          : filterOption === "oldest"
+                            ? "Oldest First"
+                            : "All Projects"}
+                      </Button>
+                    </DropdownTrigger>
+                    <DropdownMenu
+                      aria-label="Filter options"
+                      selectedKeys={[filterOption]}
+                      selectionMode="single"
+                      onAction={(key) =>
+                        setFilterOption(key as "all" | "recent" | "oldest")
+                      }
+                    >
+                      <DropdownItem
+                        key="recent"
+                        className="text-white hover:bg-[#3D3D3D]"
+                      >
+                        Most Recent
+                      </DropdownItem>
+                      <DropdownItem
+                        key="oldest"
+                        className="text-white hover:bg-[#3D3D3D]"
+                      >
+                        Oldest First
+                      </DropdownItem>
+                      <DropdownItem
+                        key="all"
+                        className="text-white hover:bg-[#3D3D3D]"
+                      >
+                        All Projects
+                      </DropdownItem>
+                    </DropdownMenu>
+                  </Dropdown>
                 </div>
               </div>
             </div>
 
             {/* Projects Table */}
-            {isLoading && !projects.length ? (
+            {isLoading && !filteredProjects.length ? (
               <div className="flex items-center justify-center py-20">
                 <CircularProgress color="primary" size="lg" />
               </div>
-            ) : projects.length === 0 ? (
+            ) : filteredProjects.length === 0 ? (
               <div className="text-center py-20">
                 <div className="text-[#888] mb-4">
                   <FiFolder className="mx-auto mb-4 opacity-50" size={64} />
@@ -317,7 +374,7 @@ export default function VideoProjectsPage() {
                   </TableColumn>
                 </TableHeader>
                 <TableBody>
-                  {projects.map((project, index) => (
+                  {filteredProjects.map((project, index) => (
                     <TableRow
                       key={`${project.id}-${index}`}
                       className="hover:bg-[#2D2D2D]/30 cursor-pointer transition-colors"
@@ -559,7 +616,7 @@ export default function VideoProjectsPage() {
                 />
 
                 {/* Project Details Info */}
-                <div className=" p-4 rounded-lg">
+                {/* <div className=" p-4 rounded-lg">
                   <h4 className="font-medium mb-2 text-white/80">
                     Project Details:
                   </h4>
@@ -570,7 +627,7 @@ export default function VideoProjectsPage() {
                     <li>• Duration: Unlimited</li>
                     <li>• Audio: Supported</li>
                   </ul>
-                </div>
+                </div> */}
               </div>
             </ModalBody>
             <ModalFooter>
